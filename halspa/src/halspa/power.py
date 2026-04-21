@@ -131,8 +131,15 @@ class PowerControl:
         self.tca9535.commit()
 
     def disable_all(self) -> None:
-        """Disable all power rails and current limiters."""
+        """Disable all power rails and current limiters.
+
+        Re-asserts pin configuration before writing outputs to guard against
+        the TCA9535 configuration register reverting to power-on defaults
+        (all inputs).  Output is written first so that when pins become
+        outputs they immediately drive low.
+        """
         self.tca9535.write(0)
+        self.tca9535.write_configuration(self.tca9535.configuration)
 
     def read_fault(self) -> int:
         """Read fault status bits. Returns bitmask of active faults."""
